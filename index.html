@@ -556,7 +556,10 @@ input.big{font:400 1.7rem var(--display)}
     else if(el.id==='new-cat')openCat(null);
     else if(el.id==='n-on')enablePush();
     else if(el.id==='n-off')disablePush();
-    else if(el.id==='n-test'){nMsg=t().nWait;render();syncPush('test').then(function(ok){nMsg=ok?t().nSent:t().nTestErr;render()})}
+    else if(el.id==='n-test'){nMsg=t().nWait;render();
+      currentSub().then(function(sub){if(!sub)throw new Error('sin suscripción en este teléfono');
+        return fetch('/api/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'test',subscription:sub.toJSON(),tz:tz(),lang:state.lang,bills:billsForServer()})}).then(function(r){return r.text().then(function(x){var j={};try{j=JSON.parse(x)}catch(e){}if(!r.ok)throw new Error('HTTP '+r.status+(j.detail?' · '+j.detail:j.result?' · '+j.result:''));})});
+      }).then(function(){nMsg=t().nSent;render()}).catch(function(e){nMsg=t().nTestErr+' ['+e.message+']';render()})}
     else if(el.id==='prev'){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);render()}
     else if(el.id==='next'){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);render()}
     else if(el.id==='clear-ex'){state.moves=state.moves.filter(function(m){return !m.ex});save();render()}

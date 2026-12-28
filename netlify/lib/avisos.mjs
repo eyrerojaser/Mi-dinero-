@@ -57,12 +57,18 @@ export async function save(rec) {
 }
 export async function remove(endpoint) { await store().delete(deviceKey(endpoint)); }
 
+let lastError = '';
 async function push(sub, payload) {
   try { await webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 86400, urgency: 'normal' }); return 'ok'; }
-  catch (e) { return e && (e.statusCode === 404 || e.statusCode === 410) ? 'gone' : 'error'; }
+  catch (e) {
+    lastError = ((e && e.statusCode) || '') + ' ' + String((e && (e.body || e.message)) || e).slice(0, 160);
+    console.log('push error', lastError);
+    return e && (e.statusCode === 404 || e.statusCode === 410) ? 'gone' : 'error';
+  }
 }
+export function getLastError() { return lastError.trim(); }
 export async function sendTest(rec) {
-  await ready();
+  try { await ready(); } catch (e) { lastError = 'claves: ' + String(e && e.message || e).slice(0, 160); return 'error'; }
   return push(rec.subscription, { title: 'Mi Dinero', body: TXT[rec.lang].test, tag: 'prueba' });
 }
 

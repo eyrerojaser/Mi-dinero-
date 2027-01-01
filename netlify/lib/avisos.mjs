@@ -91,7 +91,7 @@ export async function run(force) {
       keep[id] = true;
       if (rec.sent[id]) continue;
       const title = r.stage === 'pre' ? T.pre(b.name, r.days) : T[r.stage](b.name);
-      const res = await push(rec.subscription, { title, body: (b.cents ? money(b.cents, rec.lang) + ' · ' : '') + T.body, tag: 'pago-' + b.id });
+      const res = await push(rec.subscription, { title, body: (b.cents ? money(b.cents, rec.lang) + ' · ' : '') + T.body, tag: 'pago-' + b.id, bill: b.id });
       if (res === 'gone') { gone = true; break; }
       if (res === 'ok') { rec.sent[id] = today; sent++; changed = true; }
     }
